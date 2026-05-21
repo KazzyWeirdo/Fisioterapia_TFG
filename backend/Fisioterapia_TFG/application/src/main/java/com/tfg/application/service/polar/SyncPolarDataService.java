@@ -27,22 +27,26 @@ public class SyncPolarDataService implements SyncPolarDataUseCase {
     public void executeDailySync() {
         List<Patient> patients = patientRepository.findAllWithPolarToken();
 
-        LocalDate yesterday = LocalDate.now().minusDays(1);
+        LocalDate today = LocalDate.now();
+        List<LocalDate> datesToSync = List.of(today.minusDays(1), today.minusDays(2));
+
         for (Patient patient : patients) {
-            try {
-                polarRepository.fetchDailyData(patient, yesterday).ifPresent(fresh -> {
-                    pniReportRepository.findByPatientIdAndDate(patient.getId(), yesterday)
-                            .ifPresentOrElse(existing -> {
-                                existing.setHours_asleep(fresh.getHours_asleep());
-                                existing.setAvg_hr(fresh.getAvg_hr());
-                                existing.setMin_hr(fresh.getMin_hr());
-                                existing.setDeep_sleep(fresh.getDeep_sleep());
-                                existing.setContinuity(fresh.getContinuity());
-                                pniReportRepository.save(existing);
-                            }, () -> pniReportRepository.save(fresh));
-                });
-            } catch (Exception e) {
-                System.err.println("Error sync user " + patient.getId() + ": " + e.getMessage());
+            for (LocalDate date : datesToSync) {
+                try {
+                    polarRepository.fetchDailyData(patient, date).ifPresent(fresh -> {
+                        pniReportRepository.findByPatientIdAndDate(patient.getId(), date)
+                                .ifPresentOrElse(existing -> {
+                                    existing.setHours_asleep(fresh.getHours_asleep());
+                                    existing.setAvg_hr(fresh.getAvg_hr());
+                                    existing.setMin_hr(fresh.getMin_hr());
+                                    existing.setDeep_sleep(fresh.getDeep_sleep());
+                                    existing.setContinuity(fresh.getContinuity());
+                                    pniReportRepository.save(existing);
+                                }, () -> pniReportRepository.save(fresh));
+                    });
+                } catch (Exception e) {
+                    System.err.println("Error sync user " + patient.getId() + " for " + date + ": " + e.getMessage());
+                }
             }
         }
     }

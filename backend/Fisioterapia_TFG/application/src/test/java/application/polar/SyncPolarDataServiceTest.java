@@ -40,7 +40,8 @@ public class SyncPolarDataServiceTest {
         syncPolarDataService.executeDailySync();
 
         verify(polarRepository, times(1)).fetchDailyData(eq(TEST_PATIENT), eq(LocalDate.now().minusDays(1)));
-        verify(pniReportRepository, times(1)).save(PNI_REPORT_DUMMY);
+        verify(polarRepository, times(1)).fetchDailyData(eq(TEST_PATIENT), eq(LocalDate.now().minusDays(2)));
+        verify(pniReportRepository, times(2)).save(PNI_REPORT_DUMMY);
     }
 
     @Test
@@ -68,7 +69,7 @@ public class SyncPolarDataServiceTest {
         assertThat(existingReport.getMin_hr()).isEqualTo(50);
         assertThat(existingReport.getDeep_sleep()).isEqualTo(100);
         assertThat(existingReport.getContinuity()).isEqualTo(4);
-        verify(pniReportRepository, times(1)).save(existingReport);
+        verify(pniReportRepository, times(2)).save(existingReport);
     }
 
     @Test
@@ -82,6 +83,7 @@ public class SyncPolarDataServiceTest {
         syncPolarDataService.executeDailySync();
 
         verify(polarRepository, times(1)).fetchDailyData(eq(TEST_PATIENT), eq(LocalDate.now().minusDays(1)));
+        verify(polarRepository, times(1)).fetchDailyData(eq(TEST_PATIENT), eq(LocalDate.now().minusDays(2)));
         verify(pniReportRepository, times(0)).save(any());
     }
 }

@@ -115,7 +115,7 @@ export default function RegisterTrainingSessionPage() {
         <div className={styles.sectionHeader}>
           <FontAwesomeIcon icon={faCalendarDays} /> {t('training_section_general')}
         </div>
-        <div className={styles.rowThree}>
+        <div className={`${styles.rowThree} mb-3`}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="sessionDate">{t('training_field_date')}</label>
             <input
@@ -150,7 +150,7 @@ export default function RegisterTrainingSessionPage() {
             />
           </div>
         </div>
-        <div className={styles.row}>
+        <div className={`${styles.row} mb-3`}>
           <div className={styles.field}>
             <label className={styles.label}>{t('training_field_patient')}</label>
             <select

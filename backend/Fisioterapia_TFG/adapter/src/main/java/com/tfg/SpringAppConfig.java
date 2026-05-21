@@ -86,9 +86,11 @@ import org.springframework.context.annotation.Bean;
 
 import com.tfg.application.service.patient.GetPatientService;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableAspectJAutoProxy
+@EnableScheduling
 @OpenAPIDefinition(info = @Info(title= "fisioterapia API",
 version = "1.0",
 license = @License(name = "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License", url = "https://creativecommons.org/licenses/by-nc-sa/4.0/")))

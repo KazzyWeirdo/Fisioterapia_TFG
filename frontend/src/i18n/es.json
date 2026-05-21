@@ -129,7 +129,7 @@
   "training_field_date": "FECHA DE SESIÓN",
   "training_field_start_time": "HORA DE INICIO",
   "training_field_end_time": "HORA DE FIN",
-  "training_field_patient": "REFERENCIA DEL PACIENTE",
+  "training_field_patient": "PACIENTE",
   "training_patient_placeholder": "Selecciona un paciente",
   "training_field_template": "PROTOCOLO DE EJERCICIOS",
   "training_template_placeholder": "Selecciona un protocolo",

@@ -2,16 +2,16 @@
 
 ## Table of contents
 
-- [Context](context)
-- [Project Structure](project_structure)
-- [Prerequisites](prerequisites)
-- [Getting Started](getting_started)
-- [Seed Data](seed_data)
-- [API Keys Configuration](api_keys_configuration)
-- [Application Calls](application_calls)
-- [Arquitecture Overview](arquitecture_overview)
-- [Domain Concepts](domain_concepts)
-- [Test Coverage](test_coverage)
+- [Context](#context)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Getting Started](#getting-started)
+- [Seed Data](#seed-data)
+- [API Keys Configuration](#api-keys-configuration)
+- [Application Calls](#application-calls)
+- [Architecture Overview](#architecture-overview)
+- [Domain Concepts](#domain-concepts)
+- [Test Coverage](#test-coverage)
 
 ## Context
 
@@ -29,7 +29,7 @@ A més de la funcionalitat en salut, aquest TFG es basa en l'ús d'un conjunt d'
 - Principis SOLID: Per garantir un disseny de codi net i flexible.
 - CI/CD: Per establir un flux de treball automatitzat d'integració i desplegament.
 
-## Project structure
+## Project Structure
 
 ```
 DanielBarbancho_TFG/
@@ -41,8 +41,10 @@ DanielBarbancho_TFG/
 │       │       │   ├── auditaspect/  # Aspecte AOP per registrar auditoria automàticament
 │       │       │   ├── rest/         # Controladors REST, un per domini
 │       │       │   │   ├── auditlog/
+│       │       │   │   ├── common/
 │       │       │   │   ├── exercisetemplate/
 │       │       │   │   ├── indiba/
+│       │       │   │   ├── passwordreset/
 │       │       │   │   ├── patient/
 │       │       │   │   ├── physiotherapist/
 │       │       │   │   ├── pni/
@@ -64,21 +66,38 @@ DanielBarbancho_TFG/
 │       │       │   └── out/          # Ports de sortida (repositoris, serveis externs)
 │       │       └── service/          # Implementacions dels casos d'ús
 │       ├── bootstrap/                # Punt d'entrada i configuració de l'aplicació
-│       └── model/                    # Entitats i objectes de valor del domini pur
+│       ├── model/                    # Entitats i objectes de valor del domini pur
+│       ├── nginx/                    # Configuració del reverse proxy per a desplegament
+│       ├── docker-compose.yml        # Definició dels contenidors (PostgreSQL, MongoDB, app)
+│       └── Dockerfile                # Imatge del backend per al desplegament
 ├── frontend/
-│   └── src/
-│       ├── api/                      # Client HTTP centralitzat (axios)
-│       ├── components/               # Components reutilitzables organitzats per domini
-│       │   ├── auth/                 # Botons, camps i targetes del flux d'autenticació
-│       │   ├── auditlog/             # Components per a la pàgina de logs d'auditoria
-│       │   ├── layout/               # DashboardLayout, Header, Sidebar i LanguageSwitcher
-│       │   ├── patient/              # Tabs de detall (INDIBA, PNI, entrenament, estadístiques) i PatientInfoCard
-│       │   └── ExerciseList.tsx      # Llista d'exercicis reutilitzable per a plantilles
-│       ├── contexts/                 # Contextos globals (AuthContext, LanguageContext)
-│       ├── i18n/                     # Fitxers de traducció (en.json, es.json) i configuració
-│       ├── pages/                    # Pàgines de l'aplicació, una per ruta
-│       ├── services/                 # Capa de servei per domini (crida a l'API backend)
-│       └── utils/                    # Utilitats transversals (JWT, exportació CSV)
+│   ├── src/
+│   │   ├── api/                      # Client HTTP centralitzat (axios)
+│   │   ├── components/               # Components reutilitzables organitzats per domini
+│   │   │   ├── auth/                 # Botons, camps i targetes del flux d'autenticació
+│   │   │   ├── auditlog/             # Components per a la pàgina de logs d'auditoria
+│   │   │   ├── layout/               # DashboardLayout, Header, Sidebar i LanguageSwitcher
+│   │   │   ├── patient/              # Tabs de detall (INDIBA, PNI, entrenament, estadístiques) i PatientInfoCard
+│   │   │   ├── Breadcrumb.tsx        # Component de navegació jeràrquica
+│   │   │   ├── ExerciseList.tsx      # Llista d'exercicis reutilitzable per a plantilles
+│   │   │   ├── PageTitle.tsx         # Capçalera estandarditzada de pàgina
+│   │   │   ├── TabBar.tsx            # Pestanyes reutilitzables per a vistes amb seccions
+│   │   │   └── Toast.tsx             # Notificacions emergents (èxit/error)
+│   │   ├── contexts/                 # Contextos globals (AuthContext, LanguageContext)
+│   │   ├── i18n/                     # Fitxers de traducció (en.json, es.json) i configuració
+│   │   ├── pages/                    # Pàgines de l'aplicació, una per ruta
+│   │   ├── services/                 # Capa de servei per domini (crida a l'API backend)
+│   │   ├── utils/                    # Utilitats transversals (JWT, exportació CSV)
+│   │   ├── App.tsx                   # Component arrel i configuració del router
+│   │   └── main.tsx                  # Punt d'entrada de l'aplicació
+│   ├── e2e/                          # Tests end-to-end amb Playwright
+│   ├── Dockerfile                    # Imatge del frontend per al desplegament
+│   ├── nginx.conf                    # Configuració de nginx per servir la SPA
+│   ├── playwright.config.ts          # Configuració dels tests E2E
+│   └── vite.config.ts                # Configuració del bundler Vite
+├── docs/                             # Documentació tècnica complementària del TFG
+├── features/                         # Especificacions BDD (Gherkin) de casos d'ús
+├── openspec/                         # Canvis OpenSpec proposats i aplicats
 └── .github/
     └── workflows/                    # Pipeline CI/CD (GitHub Actions)
 ```
@@ -87,7 +106,9 @@ DanielBarbancho_TFG/
 |-----------------|-----------|
 | `adapter/in/rest` | Controladors REST. Un controlador per cas d'ús, sense lògica de negoci |
 | `adapter/in/rest/exercisetemplate` | Controladors per crear i consultar plantilles d'exercicis |
-| `adapter/in/auditaspect` | Aspecte AOP que intercepta crides als serveis i persiteix logs d'auditoria a MongoDB |
+| `adapter/in/rest/passwordreset` | Controladors per al flux de recuperació de contrasenya |
+| `adapter/in/rest/common` | Components REST compartits (gestió d'errors, respostes paginades) |
+| `adapter/in/auditaspect` | Aspecte AOP que intercepta crides als serveis i persisteix logs d'auditoria a MongoDB |
 | `adapter/in/scheduler` | Scheduler de Spring que sincronitza dades de l'API Polar periòdicament |
 | `adapter/out/persistence` | Repositoris JPA per a PostgreSQL i repositoris MongoDB per als logs |
 | `adapter/out/persistence/exercisetemplate` | Entitat JPA, mapper i repositori de plantilles d'exercicis |
@@ -100,18 +121,21 @@ DanielBarbancho_TFG/
 | `frontend/pages` | Login, registre de pacient, registre de fisioterapeuta, llistat de pacients, detall de pacient, registre i detall de sessions INDIBA, registre i detall de sessions d'entrenament, detall d'informe PNI, recuperació de contrasenya, auditoria, creació de plantilles d'exercicis |
 | `frontend/services` | Una capa de servei per domini: auth, patient, physiotherapist, indiba, pniReport, training, statistics, auditLog, exerciseTemplate |
 | `frontend/i18n` | Fitxers de traducció en anglès i espanyol per a la internacionalització de la interfície |
+| `frontend/e2e` | Tests end-to-end del frontend executats amb Playwright |
+| `features` | Escenaris BDD en sintaxi Gherkin que documenten els casos d'ús del sistema |
+| `docs` | Documentació tècnica i diagrames complementaris del TFG |
 
 ## Prerequisites
 
-- IntelliJ Idea Ultimate
+- IntelliJ IDEA Ultimate (o qualsevol IDE compatible amb Java/Maven)
 - Java Development Kit 21 o superior
-- Docker Desktop
-- Git CLI o Github Desktop
+- Docker Desktop (i Docker Compose v2)
+- Git CLI o GitHub Desktop
 - Maven 3.8.7 o superior
 - Node.js LTS (v20 o superior)
 - npm (inclòs amb Node.js)
 
-## Getting started
+## Getting Started
 
 <h3> Clonar el repositori </h3>
 
@@ -170,12 +194,34 @@ Si ho fas amb l'arxiu `docker-compose.override.yml` també, la comanda seria:
 docker-compose -f ./backend/Fisioterapia_TFG/docker-compose.yml -f ./backend/Fisioterapia_TFG/docker-compose.override.yml up -d
 ```
 
+<h3> Compilar i executar el backend </h3>
+
+Compila el projecte sense executar els tests:
+
+```
+mvn -f backend/Fisioterapia_TFG/pom.xml clean install -DskipTests
+```
+
+Arrenca l'aplicació generada:
+
+```
+java -jar backend/Fisioterapia_TFG/bootstrap/target/fisioterapia-app.jar
+```
+
+L'API estarà disponible a `http://localhost:8080` i la documentació Swagger a `http://localhost:8080/swagger-ui/index.html`.
+
 <h3> Executar els tests </h3>
 
-Pots executar els tests utilitzant Maven amb la següent comanda:
+Pots executar tots els tests amb cobertura JaCoCo:
 
-``` 
-mvn clean test
+```
+mvn -f backend/Fisioterapia_TFG/pom.xml clean verify
+```
+
+O només els d'un mòdul concret:
+
+```
+mvn -f backend/Fisioterapia_TFG/pom.xml test -pl application
 ```
 
 <h3> Iniciar el frontend </h3>
@@ -189,6 +235,13 @@ npm run dev
 ```
 
 El frontend estarà disponible a `http://localhost:5173`.
+
+Per executar els tests end-to-end de Playwright:
+
+```bash
+cd frontend
+npm run test:e2e
+```
 
 ## Seed Data
 
@@ -242,7 +295,7 @@ El fitxer `backend/Fisioterapia_TFG/bootstrap/src/main/resources/data.sql` s'exe
 | 3 | David Navarro | 2026-03-03 | Remo amb barra (2 sèries) |
 | 4 | David Navarro | 2026-03-10 | Extensió de quàdriceps (2 sèries) |
 
-## 🔑 API Keys Configuration
+## API Keys Configuration
 
 Copia el fitxer d'exemple i omple les teves credencials:
 
@@ -253,6 +306,11 @@ cp backend/Fisioterapia_TFG/bootstrap/src/main/resources/.env.example \
 
 | Variable | Descripció |
 |----------|-----------|
+| `POSTGRES_USER` | Usuari de la base de dades PostgreSQL |
+| `POSTGRES_PASSWORD` | Contrasenya de l'usuari PostgreSQL |
+| `POSTGRES_DB` | Nom de la base de dades PostgreSQL |
+| `MONGO_INITDB_ROOT_USERNAME` | Usuari root de MongoDB (logs d'auditoria) |
+| `MONGO_INITDB_ROOT_PASSWORD` | Contrasenya de l'usuari root de MongoDB |
 | `APPLICATION_SECRET_KEY_JWT` | Clau secreta per signar els tokens JWT |
 | `POLAR_CLIENT_ID` | Client ID de l'API Polar (dispositius de PNI) |
 | `POLAR_CLIENT_SECRET` | Client Secret de l'API Polar |
@@ -274,8 +332,8 @@ Els endpoints estan protegits amb JWT excepte els marcats com a públics. La cap
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
 | `POST` | `/physiotherapist/login` | Inici de sessió, retorna token JWT | Públic |
-| `POST` | `/physiotherapist/register` | Registre d'un nou fisioterapeuta | 🔒 ADMIN |
-| `GET` | `/physiotherapist/{physiotherapistId}` | Obté dades d'un fisioterapeuta | 🔒 ADMIN |
+| `POST` | `/physiotherapist/register` | Registre d'un nou fisioterapeuta | ADMIN |
+| `GET` | `/physiotherapist/{physiotherapistId}` | Obté dades d'un fisioterapeuta | ADMIN |
 
 ### Reset de contrasenya (`/password`)
 
@@ -288,63 +346,63 @@ Els endpoints estan protegits amb JWT excepte els marcats com a públics. La cap
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
-| `POST` | `/patients/create` | Crea un nou pacient | 🔒 USER |
-| `GET` | `/patients/list` | Llista tots els pacients (paginat) | 🔒 USER |
-| `GET` | `/patients/export` | Exporta tots els pacients (CSV) | 🔒 USER |
-| `GET` | `/patients/{patientId}` | Obté les dades d'un pacient | 🔒 USER |
-| `PUT` | `/patients/{patientId}` | Actualitza les dades d'un pacient | 🔒 USER |
-| `DELETE` | `/patients/{id}` | Elimina un pacient del sistema | 🔒 ADMIN |
-| `PATCH` | `/patients/{id}/discharge` | Dona d'alta (discharge) un pacient | 🔒 USER |
-| `PATCH` | `/patients/{id}/functional-score` | Actualitza la puntuació funcional d'un pacient (0–100) | 🔒 USER |
+| `POST` | `/patients/create` | Crea un nou pacient | USER |
+| `GET` | `/patients/list` | Llista tots els pacients (paginat) | USER |
+| `GET` | `/patients/export` | Exporta tots els pacients (CSV) | USER |
+| `GET` | `/patients/{patientId}` | Obté les dades d'un pacient | USER |
+| `PUT` | `/patients/{patientId}` | Actualitza les dades d'un pacient | USER |
+| `DELETE` | `/patients/{id}` | Elimina un pacient del sistema | ADMIN |
+| `PATCH` | `/patients/{id}/discharge` | Dona d'alta (discharge) un pacient | USER |
+| `PATCH` | `/patients/{id}/functional-score` | Actualitza la puntuació funcional d'un pacient (0–100) | USER |
 
 ### Sessions INDIBA (`/indiba`)
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
-| `POST` | `/indiba/create` | Crea una nova sessió INDIBA | 🔒 USER |
-| `GET` | `/indiba/export` | Exporta totes les sessions (CSV) | 🔒 USER |
-| `GET` | `/indiba/session/{sessionId}` | Obté una sessió INDIBA per ID | 🔒 USER |
-| `GET` | `/indiba/{patientId}` | Llista les sessions INDIBA d'un pacient | 🔒 USER |
+| `POST` | `/indiba/create` | Crea una nova sessió INDIBA | USER |
+| `GET` | `/indiba/export` | Exporta totes les sessions (CSV) | USER |
+| `GET` | `/indiba/session/{sessionId}` | Obté una sessió INDIBA per ID | USER |
+| `GET` | `/indiba/{patientId}` | Llista les sessions INDIBA d'un pacient | USER |
 
 ### Informes PNI (`/pni`)
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
-| `GET` | `/pni/export` | Exporta tots els informes PNI (CSV) | 🔒 USER |
-| `GET` | `/pni/report/{reportId}` | Obté un informe PNI per ID | 🔒 USER |
-| `GET` | `/pni/{patientId}` | Llista els informes PNI d'un pacient | 🔒 USER |
+| `GET` | `/pni/export` | Exporta tots els informes PNI (CSV) | USER |
+| `GET` | `/pni/report/{reportId}` | Obté un informe PNI per ID | USER |
+| `GET` | `/pni/{patientId}` | Llista els informes PNI d'un pacient | USER |
 
 ### Sessions d'entrenament (`/training-session`)
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
 | `POST` | `/training-session/{patientId}/create` | Crea una sessió d'entrenament per a un pacient | Públic |
-| `GET` | `/training-session/export` | Exporta totes les sessions (CSV) | 🔒 USER |
-| `GET` | `/training-session/session/{sessionId}` | Obté una sessió d'entrenament per ID | 🔒 USER |
-| `GET` | `/training-session/{patientId}` | Llista les sessions d'entrenament d'un pacient | 🔒 USER |
+| `GET` | `/training-session/export` | Exporta totes les sessions (CSV) | USER |
+| `GET` | `/training-session/session/{sessionId}` | Obté una sessió d'entrenament per ID | USER |
+| `GET` | `/training-session/{patientId}` | Llista les sessions d'entrenament d'un pacient | USER |
 
 ### Estadístiques (`/statistics`)
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
-| `GET` | `/statistics/{patientId}/{exerciseName}/workload-progression` | Progressió de càrrega per exercici | 🔒 USER |
-| `GET` | `/statistics/{patientId}/{year}/patient-transition-ratio` | Ràtio de transició de fases anual | 🔒 USER |
-| `GET` | `/statistics/rehabilitation-by-pathology` | Dies mitjans de rehabilitació per patologia | 🔒 USER |
-| `GET` | `/patients/{id}/indiba-stats` | Estadístiques de sessions INDIBA d'un pacient | 🔒 USER |
+| `GET` | `/statistics/{patientId}/{exerciseName}/workload-progression` | Progressió de càrrega per exercici | USER |
+| `GET` | `/statistics/{patientId}/{year}/patient-transition-ratio` | Ràtio de transició de fases anual | USER |
+| `GET` | `/statistics/rehabilitation-by-pathology` | Dies mitjans de rehabilitació per patologia | USER |
+| `GET` | `/patients/{id}/indiba-stats` | Estadístiques de sessions INDIBA d'un pacient | USER |
 
 ### Logs d'auditoria (`/auditlogs`)
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
-| `GET` | `/auditlogs/list` | Llista tots els logs d'auditoria | 🔒 ADMIN |
+| `GET` | `/auditlogs/list` | Llista tots els logs d'auditoria | ADMIN |
 
 ### Plantilles d'exercicis (`/exercise-template`)
 
 | Mètode | Endpoint | Descripció | Auth |
 |--------|----------|-----------|------|
-| `POST` | `/exercise-template` | Crea una nova plantilla d'exercicis | 🔒 USER |
-| `GET` | `/exercise-template` | Llista totes les plantilles disponibles | 🔒 USER |
-| `GET` | `/exercise-template/{id}` | Obté una plantilla per ID | 🔒 USER |
+| `POST` | `/exercise-template` | Crea una nova plantilla d'exercicis | USER |
+| `GET` | `/exercise-template` | Llista totes les plantilles disponibles | USER |
+| `GET` | `/exercise-template/{id}` | Obté una plantilla per ID | USER |
 
 ### Integració Polar (`/auth/polar`, `/polar`)
 
@@ -352,9 +410,9 @@ Els endpoints estan protegits amb JWT excepte els marcats com a públics. La cap
 |--------|----------|-----------|------|
 | `GET` | `/auth/polar/authorize` | Inicia el flux OAuth2 amb Polar (redirigeix al proveïdor) | Públic |
 | `GET` | `/auth/polar/callback` | Callback OAuth2, finalitza la connexió amb Polar | Públic |
-| `POST` | `/polar/sync/{patientId}` | Sincronitza manualment les dades Polar d'un pacient | 🔒 USER |
+| `POST` | `/polar/sync/{patientId}` | Sincronitza manualment les dades Polar d'un pacient | USER |
 
-## 🔍 Arquitecture Overview
+## Architecture Overview
 
 El projecte implementa una **arquitectura hexagonal (ports i adaptadors)** combinada amb **DDD**, estructurada en quatre mòduls Maven independents. La lògica de negoci (`model` i `application`) no conté cap dependència d'infraestructura: és el mòdul `adapter` qui connecta el món exterior (HTTP, bases de dades, APIs externes) amb el domini a través dels ports definits a `application`.
 
@@ -364,28 +422,36 @@ El projecte implementa una **arquitectura hexagonal (ports i adaptadors)** combi
        ▼
 ┌─────────────────────────────────────────────────────┐
 │  adapter                                            │
-│  ┌──────────────────┐   ┌──────────────────────┐   │
-│  │  REST Controllers│   │  Scheduler (Polar)   │   │
-│  │  (entrada)       │   │  AOP Audit Aspect    │   │
-│  └────────┬─────────┘   └──────────┬───────────┘   │
-│           │ port.in                │               │
-│  ┌────────▼────────────────────────▼───────────┐   │
-│  │  application — Serveis i casos d'ús         │   │
-│  │  (sense dependències d'infraestructura)      │   │
-│  │  ┌──────────────────────────────────────┐   │   │
-│  │  │  model — Entitats de domini pures    │   │   │
-│  │  └──────────────────────────────────────┘   │   │
-│  └────────────────────┬────────────────────────┘   │
-│           port.out    │                            │
-│  ┌────────────────────▼────────────────────────┐   │
-│  │  Repositoris JPA · MongoDB · Mail · Polar   │   │
-│  └─────────────────────────────────────────────┘   │
+│  ┌──────────────────┐   ┌──────────────────────┐    │
+│  │  REST Controllers│   │  Scheduler (Polar)   │    │
+│  │  (entrada)       │   │  AOP Audit Aspect    │    │
+│  └────────┬─────────┘   └──────────┬───────────┘    │
+│           │ port.in                │                │
+│  ┌────────▼────────────────────────▼───────────┐    │
+│  │  application — Serveis i casos d'ús         │    │
+│  │  (sense dependències d'infraestructura)     │    │
+│  │  ┌──────────────────────────────────────┐   │    │
+│  │  │  model — Entitats de domini pures    │   │    │
+│  │  └──────────────────────────────────────┘   │    │
+│  └────────────────────┬────────────────────────┘    │
+│           port.out    │                             │
+│  ┌────────────────────▼────────────────────────┐    │
+│  │  Repositoris JPA · MongoDB · Mail · Polar   │    │
+│  └─────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────┘
        │                    │               │
   PostgreSQL             MongoDB         Polar API
 ```
 
 La seguretat es gestiona amb **JWT**: Spring Security intercepta totes les peticions (excepte les d'autenticació) i valida el token abans d'arribar als controladors. El pipeline **CI/CD** de GitHub Actions executa els tests, genera el badge de cobertura JaCoCo i publica les imatges Docker (backend i frontend) al GitHub Container Registry (GHCR).
+
+### Pila tecnològica
+
+- **Backend**: Java 21, Spring Boot 3, Spring Security, Spring Data JPA, Spring Data MongoDB, Spring AOP, Maven multi-mòdul.
+- **Frontend**: React 19, TypeScript, Vite, React Router, i18next, axios, CSS Modules.
+- **Bases de dades**: PostgreSQL (dades relacionals), MongoDB (logs d'auditoria).
+- **Testing**: JUnit 5, Mockito, TestContainers, REST Assured, ArchUnit, JaCoCo, Playwright (E2E frontend).
+- **Infraestructura**: Docker, Docker Compose, nginx (reverse proxy), GitHub Actions, GitHub Container Registry.
 
 ## Domain Concepts
 
@@ -405,7 +471,7 @@ Informe de psiconeuroimmunologia vinculat a un pacient. Recull indicadors de rec
 Sessió de rehabilitació esportiva amb un conjunt d'exercicis. Cada exercici té nom, sèries, repeticions i càrrega. Es registra manualment pel fisioterapeuta.
 
 ### Plantilla d'exercicis (`ExerciseTemplate`)
-Catàleg de programes d'exercici estandarditzats que el fisiòleg pot definir de forma independent a qualsevol sessió. Cada plantilla té un nom i una llista d'exercicis associats, i pot ser reutilitzada en múltiples sessions d'entrenament.
+Catàleg de programes d'exercici estandarditzats que el fisioterapeuta pot definir de forma independent a qualsevol sessió. Cada plantilla té un nom i una llista d'exercicis associats, i pot ser reutilitzada en múltiples sessions d'entrenament.
 
 ### Log d'auditoria (`AuditLog`)
 Registre immutable de cada acció executada sobre el sistema (creació, modificació, eliminació). Es genera automàticament via AOP i es persisteix a MongoDB. Només visible per als usuaris amb rol `ADMIN`.
@@ -414,6 +480,3 @@ Registre immutable de cada acció executada sobre el sistema (creació, modifica
 <img width="1534" height="755" alt="image" src="https://github.com/user-attachments/assets/0e5751d6-11bf-42f8-9d84-2cc80fd22a35" />
 <img width="1363" height="473" alt="image" src="https://github.com/user-attachments/assets/6e91fdd5-986a-46d0-b59d-6dc44ed711f2" />
 <img width="1364" height="337" alt="image" src="https://github.com/user-attachments/assets/301e5178-a63e-4e09-bed9-0cca74d9d7dd" />
-
-
-

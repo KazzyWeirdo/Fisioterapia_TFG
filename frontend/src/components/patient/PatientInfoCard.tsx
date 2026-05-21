@@ -236,54 +236,10 @@ export default function PatientInfoCard({ patient, onPatientUpdated, isAdmin = f
         </Alert>
       )}
 
-      <div className={styles.rowGroup}>
-        <Field label={t('patient_info_legal_name')} value={patient.legalName} isEditing={isEditing} editNode={input('legalName')} />
-        <Field label={t('patient_info_name_to_use')} value={patient.nameToUse} isEditing={isEditing} editNode={input('nameToUse')} />
-        <Field label={t('patient_info_surname')} value={patient.surname} isEditing={isEditing} editNode={input('surname')} />
-      </div>
-
-      <div className={styles.rowGroup}>
-        <Field label={t('patient_info_second_surname')} value={patient.secondSurname} isEditing={isEditing} editNode={input('secondSurname')} />
-        <Field label={t('patient_info_dni')} value={patient.dni} isEditing={isEditing} editNode={input('dni')} />
-        <Field
-          label={t('patient_info_dob')}
-          value={formatDateOfBirth(patient.dateOfBirth)}
-          isEditing={isEditing}
-          editNode={input('dateOfBirth', 'date')}
-        />
-      </div>
-
-      <div className={styles.rowGroup}>
-        <Field label={t('patient_info_email')} value={patient.email} isEditing={isEditing} editNode={input('email', 'email')} />
-        <Field label={t('patient_info_phone')} value={String(patient.phoneNumber)} isEditing={isEditing} editNode={input('phoneNumber', 'tel')} />
-        <Field label={t('patient_info_gender')} value={translateEnum('gender', patient.genderIdentity)} isEditing={isEditing} editNode={select('genderIdentity', GENDER_OPTIONS, 'gender')} />
-      </div>
-
-      <div className={styles.rowGroup}>
-        <Field label={t('patient_info_clinical_sex')} value={translateEnum('sex', patient.clinicalUseSex)} isEditing={isEditing} editNode={select('clinicalUseSex', SEX_OPTIONS, 'sex')} />
-        <Field label={t('patient_info_admin_sex')} value={translateEnum('sex', patient.administrativeSex)} isEditing={isEditing} editNode={select('administrativeSex', SEX_OPTIONS, 'sex')} />
-        <Field label={t('patient_info_pronouns')} value={patient.pronouns} isEditing={isEditing} editNode={input('pronouns')} />
-      </div>
-
-      {isEditing && saveError && (
-        <p className={styles.saveError} role="alert">{saveError}</p>
-      )}
-
-      {/* Pathology & Registration */}
-      {(patient.pathology || patient.registrationDate) && (
-        <div className={styles.rowGroupLast}>
-          {patient.pathology && (
-            <div className={styles.field}>
-              <span className={styles.label}>{t('patient_pathology')}</span>
-              <span className={styles.value}>{t('pathology_' + patient.pathology.toLowerCase())}</span>
-            </div>
-          )}
-          {patient.registrationDate && (
-            <div className={styles.field}>
-              <span className={styles.label}>{t('patient_registration_date')}</span>
-              <span className={styles.value}>{patient.registrationDate}</span>
-            </div>
-          )}
+      {patient.pathology && (
+        <div className={styles.pathologyHero}>
+          <span className={styles.pathologyHeroLabel}>{t('patient_pathology')}</span>
+          <span className={styles.pathologyHeroValue}>{t('pathology_' + patient.pathology.toLowerCase())}</span>
         </div>
       )}
 
@@ -342,6 +298,51 @@ export default function PatientInfoCard({ patient, onPatientUpdated, isAdmin = f
           )
         })()}
       </div>
+
+      <hr className="my-4" />
+
+      <div className={styles.rowGroup}>
+        <Field label={t('patient_info_legal_name')} value={patient.legalName} isEditing={isEditing} editNode={input('legalName')} />
+        <Field label={t('patient_info_name_to_use')} value={patient.nameToUse} isEditing={isEditing} editNode={input('nameToUse')} />
+        <Field label={t('patient_info_surname')} value={patient.surname} isEditing={isEditing} editNode={input('surname')} />
+      </div>
+
+      <div className={styles.rowGroup}>
+        <Field label={t('patient_info_second_surname')} value={patient.secondSurname} isEditing={isEditing} editNode={input('secondSurname')} />
+        <Field label={t('patient_info_dni')} value={patient.dni} isEditing={isEditing} editNode={input('dni')} />
+        <Field
+          label={t('patient_info_dob')}
+          value={formatDateOfBirth(patient.dateOfBirth)}
+          isEditing={isEditing}
+          editNode={input('dateOfBirth', 'date')}
+        />
+      </div>
+
+      <div className={styles.rowGroup}>
+        <Field label={t('patient_info_email')} value={patient.email} isEditing={isEditing} editNode={input('email', 'email')} />
+        <Field label={t('patient_info_phone')} value={String(patient.phoneNumber)} isEditing={isEditing} editNode={input('phoneNumber', 'tel')} />
+        <Field label={t('patient_info_gender')} value={translateEnum('gender', patient.genderIdentity)} isEditing={isEditing} editNode={select('genderIdentity', GENDER_OPTIONS, 'gender')} />
+      </div>
+
+      <div className={styles.rowGroup}>
+        <Field label={t('patient_info_clinical_sex')} value={translateEnum('sex', patient.clinicalUseSex)} isEditing={isEditing} editNode={select('clinicalUseSex', SEX_OPTIONS, 'sex')} />
+        <Field label={t('patient_info_admin_sex')} value={translateEnum('sex', patient.administrativeSex)} isEditing={isEditing} editNode={select('administrativeSex', SEX_OPTIONS, 'sex')} />
+        <Field label={t('patient_info_pronouns')} value={patient.pronouns} isEditing={isEditing} editNode={input('pronouns')} />
+      </div>
+
+      {isEditing && saveError && (
+        <p className={styles.saveError} role="alert">{saveError}</p>
+      )}
+
+      {/* Registration */}
+      {patient.registrationDate && (
+        <div className={styles.rowGroupLast}>
+          <div className={styles.field}>
+            <span className={styles.label}>{t('patient_registration_date')}</span>
+            <span className={styles.value}>{patient.registrationDate}</span>
+          </div>
+        </div>
+      )}
 
       <div className={styles.polarSection}>
         <p className={styles.sectionTitle}>{t('polar_section')}</p>

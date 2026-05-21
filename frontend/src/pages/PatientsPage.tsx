@@ -221,14 +221,14 @@ export default function PatientsPage() {
                       {[p.name, p.surname, p.secondSurname].filter(Boolean).join(' ')}
                       {p.dischargeDate && (
                         <span style={{ fontSize: 11, fontWeight: 700, background: '#dcfce7', color: '#15803d', borderRadius: 4, padding: '1px 6px', letterSpacing: '0.04em' }}>
-                          ALTA
+                          {t('patient_discharged_badge')}
                         </span>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                       {p.pathology && (
                         <span style={{ fontSize: 11, fontWeight: 600, background: '#e0e7ff', color: '#3730a3', borderRadius: 4, padding: '1px 6px' }}>
-                          {p.pathology.replace(/_/g, ' ')}
+                          {t('pathology_' + p.pathology.toLowerCase())}
                         </span>
                       )}
                       {p.functionalScore != null && (

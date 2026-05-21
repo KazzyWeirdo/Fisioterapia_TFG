@@ -129,7 +129,7 @@
   "training_field_date": "SESSION DATE",
   "training_field_start_time": "START TIME",
   "training_field_end_time": "END TIME",
-  "training_field_patient": "PATIENT REFERENCE",
+  "training_field_patient": "PATIENT",
   "training_patient_placeholder": "Select patient",
   "training_field_template": "EXERCISE PROTOCOL",
   "training_template_placeholder": "Select protocol",
