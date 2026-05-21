@@ -21,6 +21,10 @@ public interface PatientRepository {
 
     void update(PatientId patientId, Patient patient);
 
+    void updateFunctionalScore(PatientId patientId, Patient patient);
+
+    void updateDischargeDate(PatientId patientId, Patient patient);
+
     Optional<Patient> findById(PatientId id);
 
     Optional<Patient> findByEmail(PatientEmail email);

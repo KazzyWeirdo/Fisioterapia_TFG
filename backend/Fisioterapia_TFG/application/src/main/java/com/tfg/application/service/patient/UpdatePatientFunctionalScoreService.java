@@ -19,6 +19,6 @@ public class UpdatePatientFunctionalScoreService implements UpdatePatientFunctio
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(InvalidIdException::new);
         patient.applyFunctionalScore(score);
-        patientRepository.save(patient);
+        patientRepository.updateFunctionalScore(patientId, patient);
     }
 }

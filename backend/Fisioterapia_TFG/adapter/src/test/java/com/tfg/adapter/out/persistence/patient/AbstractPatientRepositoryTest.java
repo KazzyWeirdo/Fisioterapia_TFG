@@ -268,4 +268,26 @@ public abstract class AbstractPatientRepositoryTest extends BaseRepositoryIT {
         assertThat(patientRepository.findById(TEST_PATIENT.getId())).isNotPresent();
         assertThat(patientRepository.findById(TEST_PATIENT2.getId())).isPresent();
     }
+
+    @Test
+    public void givenExistingPatient_whenUpdateFunctionalScore_thenScoreIsPersisted() {
+        patientRepository.save(TEST_PATIENT);
+        TEST_PATIENT.applyFunctionalScore(85);
+
+        patientRepository.updateFunctionalScore(TEST_PATIENT.getId(), TEST_PATIENT);
+
+        Patient loaded = patientRepository.findById(TEST_PATIENT.getId()).orElseThrow();
+        assertThat(loaded.getFunctionalScore()).isEqualTo(85);
+    }
+
+    @Test
+    public void givenExistingPatient_whenUpdateDischargeDate_thenDischargeDateIsPersisted() {
+        patientRepository.save(TEST_PATIENT);
+        TEST_PATIENT.discharge(LocalDate.now());
+
+        patientRepository.updateDischargeDate(TEST_PATIENT.getId(), TEST_PATIENT);
+
+        Patient loaded = patientRepository.findById(TEST_PATIENT.getId()).orElseThrow();
+        assertThat(loaded.getDischargeDate()).isEqualTo(LocalDate.now());
+    }
 }

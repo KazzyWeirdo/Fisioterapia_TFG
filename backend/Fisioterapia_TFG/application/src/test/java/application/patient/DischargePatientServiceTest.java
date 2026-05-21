@@ -27,7 +27,7 @@ public class DischargePatientServiceTest {
 
         service.discharge(new PatientId(1));
 
-        verify(patientRepository).save(argThat(p -> p.getDischargeDate() != null));
+        verify(patientRepository).updateDischargeDate(any(PatientId.class), argThat(p -> p.getDischargeDate() != null));
     }
 
     @Test
@@ -38,7 +38,7 @@ public class DischargePatientServiceTest {
 
         service.discharge(new PatientId(1));
 
-        verify(patientRepository).save(argThat(p ->
+        verify(patientRepository).updateDischargeDate(any(PatientId.class), argThat(p ->
                 p.getDischargeDate().equals(java.time.LocalDate.of(2026, 1, 1))
         ));
     }
@@ -49,6 +49,6 @@ public class DischargePatientServiceTest {
 
         assertThrows(InvalidIdException.class, () -> service.discharge(new PatientId(999)));
 
-        verify(patientRepository, never()).save(any());
+        verify(patientRepository, never()).updateDischargeDate(any(), any());
     }
 }

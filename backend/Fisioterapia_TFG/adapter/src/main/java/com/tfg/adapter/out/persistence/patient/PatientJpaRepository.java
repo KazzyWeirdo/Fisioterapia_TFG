@@ -65,6 +65,18 @@ public class PatientJpaRepository implements PatientRepository {
     }
 
     @Override
+    @Transactional
+    public void updateFunctionalScore(PatientId patientId, Patient patient) {
+        patientJpaDataRepository.setFunctionalScoreById(patientId.value(), patient.getFunctionalScore());
+    }
+
+    @Override
+    @Transactional
+    public void updateDischargeDate(PatientId patientId, Patient patient) {
+        patientJpaDataRepository.setDischargeDateById(patientId.value(), patient.getDischargeDate());
+    }
+
+    @Override
     public Optional<Patient> findById(PatientId id) {
         Optional<PatientJpaEntity> patientJpaEntity = patientJpaDataRepository.findById(id.value());
         return patientJpaEntity.map(PatientJpaMapper::toModelEntity);

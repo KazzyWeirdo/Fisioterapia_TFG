@@ -28,7 +28,7 @@ public class UpdatePatientFunctionalScoreServiceTest {
 
         service.updateFunctionalScore(new PatientId(1), 75);
 
-        verify(patientRepository).save(argThat(p -> p.getFunctionalScore() == 75));
+        verify(patientRepository).updateFunctionalScore(any(PatientId.class), argThat(p -> p.getFunctionalScore() == 75));
     }
 
     @Test
@@ -37,7 +37,7 @@ public class UpdatePatientFunctionalScoreServiceTest {
 
         service.updateFunctionalScore(new PatientId(1), 80);
 
-        verify(patientRepository).save(argThat(p ->
+        verify(patientRepository).updateFunctionalScore(any(PatientId.class), argThat(p ->
                 p.getFunctionalScore() == 80 && p.getDischargeDate() == null
         ));
     }
@@ -49,6 +49,6 @@ public class UpdatePatientFunctionalScoreServiceTest {
         assertThrows(InvalidIdException.class,
                 () -> service.updateFunctionalScore(new PatientId(999), 50));
 
-        verify(patientRepository, never()).save(any());
+        verify(patientRepository, never()).updateFunctionalScore(any(), any());
     }
 }

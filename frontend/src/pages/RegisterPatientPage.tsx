@@ -52,13 +52,34 @@ export default function RegisterPatientPage() {
   const [pathology, setPathology] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RegisterPatientForm | 'pathology', string>>>({})
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    const { name, value } = e.target
+    setForm(prev => ({ ...prev, [name]: value }))
+    setFieldErrors(prev => ({ ...prev, [name]: undefined }))
+  }
+
+  function validate(): Partial<Record<keyof RegisterPatientForm | 'pathology', string>> {
+    const errs: Partial<Record<keyof RegisterPatientForm | 'pathology', string>> = {}
+    if (!/^\d{9}$/.test(form.phoneNumber)) errs.phoneNumber = t('reg_patient_error_phone')
+    if (!/^\d{8}[A-Za-z]$/.test(form.dni)) errs.dni = t('reg_patient_error_dni')
+    if (!/^[^\d]+\/[^\d]+$/.test(form.pronouns)) errs.pronouns = t('reg_patient_error_pronouns')
+    if (!form.dateOfBirth) errs.dateOfBirth = t('reg_patient_error_dob')
+    if (!form.genderIdentity) errs.genderIdentity = t('reg_patient_error_dropdown')
+    if (!form.clinicalUseSex) errs.clinicalUseSex = t('reg_patient_error_dropdown')
+    if (!form.administrativeSex) errs.administrativeSex = t('reg_patient_error_dropdown')
+    if (!pathology) errs.pathology = t('reg_patient_error_pathology')
+    return errs
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const errs = validate()
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs)
+      return
+    }
     setSubmitting(true)
     setError(null)
     try {
@@ -123,8 +144,10 @@ export default function RegisterPatientPage() {
                   value={form.pronouns}
                   onChange={handleChange}
                   placeholder={t('reg_patient_pronouns_placeholder')}
+                  className={fieldErrors.pronouns ? 'is-invalid' : ''}
                   required
                 />
+                {fieldErrors.pronouns && <div className="invalid-feedback d-block">{fieldErrors.pronouns}</div>}
               </div>
             </div>
 
@@ -162,8 +185,10 @@ export default function RegisterPatientPage() {
                   value={form.dni}
                   onChange={handleChange}
                   placeholder={t('reg_patient_dni_placeholder')}
+                  className={fieldErrors.dni ? 'is-invalid' : ''}
                   required
                 />
+                {fieldErrors.dni && <div className="invalid-feedback d-block">{fieldErrors.dni}</div>}
               </div>
               <div className={styles.field}>
                 <label htmlFor="dateOfBirth">{t('reg_patient_dob')}</label>
@@ -173,8 +198,10 @@ export default function RegisterPatientPage() {
                   type="date"
                   value={form.dateOfBirth}
                   onChange={handleChange}
+                  className={fieldErrors.dateOfBirth ? 'is-invalid' : ''}
                   required
                 />
+                {fieldErrors.dateOfBirth && <div className="invalid-feedback d-block">{fieldErrors.dateOfBirth}</div>}
               </div>
             </div>
           </section>
@@ -207,8 +234,10 @@ export default function RegisterPatientPage() {
                   value={form.phoneNumber}
                   onChange={handleChange}
                   placeholder={t('reg_patient_phone_placeholder')}
+                  className={fieldErrors.phoneNumber ? 'is-invalid' : ''}
                   required
                 />
+                {fieldErrors.phoneNumber && <div className="invalid-feedback d-block">{fieldErrors.phoneNumber}</div>}
               </div>
             </div>
           </section>
@@ -227,6 +256,7 @@ export default function RegisterPatientPage() {
                   name="genderIdentity"
                   value={form.genderIdentity}
                   onChange={handleChange}
+                  className={fieldErrors.genderIdentity ? 'is-invalid' : ''}
                   required
                 >
                   <option value="" disabled>{t('reg_patient_select_option')}</option>
@@ -234,6 +264,7 @@ export default function RegisterPatientPage() {
                     <option key={opt} value={opt}>{t(`gender_${opt}`)}</option>
                   ))}
                 </select>
+                {fieldErrors.genderIdentity && <div className="invalid-feedback d-block">{fieldErrors.genderIdentity}</div>}
               </div>
               <div className={styles.field}>
                 <label htmlFor="clinicalUseSex">{t('reg_patient_clinical_sex')}</label>
@@ -242,6 +273,7 @@ export default function RegisterPatientPage() {
                   name="clinicalUseSex"
                   value={form.clinicalUseSex}
                   onChange={handleChange}
+                  className={fieldErrors.clinicalUseSex ? 'is-invalid' : ''}
                   required
                 >
                   <option value="" disabled>{t('reg_patient_select_option')}</option>
@@ -249,6 +281,7 @@ export default function RegisterPatientPage() {
                     <option key={opt} value={opt}>{t(`sex_${opt}`)}</option>
                   ))}
                 </select>
+                {fieldErrors.clinicalUseSex && <div className="invalid-feedback d-block">{fieldErrors.clinicalUseSex}</div>}
               </div>
               <div className={styles.field}>
                 <label htmlFor="administrativeSex">{t('reg_patient_admin_sex')}</label>
@@ -257,6 +290,7 @@ export default function RegisterPatientPage() {
                   name="administrativeSex"
                   value={form.administrativeSex}
                   onChange={handleChange}
+                  className={fieldErrors.administrativeSex ? 'is-invalid' : ''}
                   required
                 >
                   <option value="" disabled>{t('reg_patient_select_option')}</option>
@@ -264,6 +298,7 @@ export default function RegisterPatientPage() {
                     <option key={opt} value={opt}>{t(`sex_${opt}`)}</option>
                   ))}
                 </select>
+                {fieldErrors.administrativeSex && <div className="invalid-feedback d-block">{fieldErrors.administrativeSex}</div>}
               </div>
             </div>
           </section>
@@ -278,13 +313,16 @@ export default function RegisterPatientPage() {
               <select
                 id="pathology"
                 value={pathology}
-                onChange={e => setPathology(e.target.value)}
+                onChange={e => { setPathology(e.target.value); setFieldErrors(prev => ({ ...prev, pathology: undefined })) }}
+                className={fieldErrors.pathology ? 'is-invalid' : ''}
+                required
               >
-                <option value="">{t('patient_pathology_placeholder')}</option>
+                <option value="" disabled>{t('patient_pathology_placeholder')}</option>
                 {PATHOLOGIES.map(p => (
                   <option key={p} value={p}>{t('pathology_' + p.toLowerCase())}</option>
                 ))}
               </select>
+              {fieldErrors.pathology && <div className="invalid-feedback d-block">{fieldErrors.pathology}</div>}
             </div>
           </section>
 

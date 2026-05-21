@@ -21,6 +21,6 @@ public class DischargePatientService implements DischargePatientUseCase {
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(InvalidIdException::new);
         patient.discharge(LocalDate.now());
-        patientRepository.save(patient);
+        patientRepository.updateDischargeDate(patientId, patient);
     }
 }

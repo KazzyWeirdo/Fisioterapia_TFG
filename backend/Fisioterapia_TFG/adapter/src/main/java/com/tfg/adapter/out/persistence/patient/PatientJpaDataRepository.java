@@ -36,6 +36,14 @@ public interface PatientJpaDataRepository extends JpaRepository<PatientJpaEntity
             @Param("phoneNumber") int phoneNumber
     );
 
+    @Modifying
+    @Query("UPDATE PatientJpaEntity p SET p.functionalScore = :score WHERE p.id = :id")
+    void setFunctionalScoreById(@Param("id") Integer id, @Param("score") Integer score);
+
+    @Modifying
+    @Query("UPDATE PatientJpaEntity p SET p.dischargeDate = :dischargeDate WHERE p.id = :id")
+    void setDischargeDateById(@Param("id") Integer id, @Param("dischargeDate") LocalDate dischargeDate);
+
     @Query("SELECT p FROM PatientJpaEntity p WHERE p.polarAccessToken IS NOT NULL")
     List<PatientJpaEntity> findAllWithPolarToken();
 

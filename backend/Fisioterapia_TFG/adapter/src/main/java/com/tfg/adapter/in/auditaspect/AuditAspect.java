@@ -51,7 +51,7 @@ public class AuditAspect {
         }
     }
 
-    @AfterReturning("execution(* com.tfg.adapter.out.persistence..*.update(..))")
+    @AfterReturning("execution(* com.tfg.adapter.out.persistence..*.update*(..))")
     public void logAfterUpdate(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
         if (args == null || args.length < 2) return;
