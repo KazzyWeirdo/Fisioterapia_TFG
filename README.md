@@ -501,6 +501,6 @@ Catàleg de programes d'exercici estandarditzats que el fisioterapeuta pot defin
 Registre immutable de cada acció executada sobre el sistema (creació, modificació, eliminació). Es genera automàticament via AOP i es persisteix a MongoDB. Només visible per als usuaris amb rol `ADMIN`.
 
 ## Test Coverage
-<img width="1534" height="755" alt="image" src="https://github.com/user-attachments/assets/0e5751d6-11bf-42f8-9d84-2cc80fd22a35" />
-<img width="1363" height="473" alt="image" src="https://github.com/user-attachments/assets/6e91fdd5-986a-46d0-b59d-6dc44ed711f2" />
-<img width="1364" height="337" alt="image" src="https://github.com/user-attachments/assets/301e5178-a63e-4e09-bed9-0cca74d9d7dd" />
+<img width="1481" height="839" alt="image" src="https://github.com/user-attachments/assets/5f62517b-5a65-4e57-b5dc-12655d7d28e8" />
+<img width="1439" height="515" alt="image" src="https://github.com/user-attachments/assets/69d505a4-70ee-4307-be06-de21907d4243" />
+<img width="1366" height="350" alt="image" src="https://github.com/user-attachments/assets/256e2197-3555-4c56-872f-738ed23de549" />
