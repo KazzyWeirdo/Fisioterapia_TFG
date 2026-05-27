@@ -33,11 +33,7 @@ build/
 
 ### VS Code ###
 .vscode/
-CLAUDE.md
-features/
 frontend/node_modules/**
-.claude/**
-bdd_agent.md
 
 ### Mac OS ###
 .DS_Store
@@ -46,9 +42,6 @@ bdd_agent.md
 /backend/Fisioterapia_TFG/compose.yml
 backend/Fisioterapia_TFG/bootstrap/src/main/resources/.env
 backend/Fisioterapia_TFG/docker-compose.override.yml
-.claude/settings.local.json
-/openspec
-export-csv-exploration.txt
 /frontend/test-results
 
 # Playwright
@@ -59,10 +52,4 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 /frontend/dist
-docs/memoria/memoria_text.txt
-docs/memoria/Sugerencias.md
-docs/memoria/viabilitat_text.txt
-/.opencode
-docs/memoria/Memoria Intermèdia TFG.docx
-docs/memoria/annexos(DONTREADTHIS).md
 frontend/.env
