@@ -92,14 +92,12 @@ DanielBarbancho_TFG/
 │   │   ├── utils/                    # Utilitats transversals (JWT, exportació CSV)
 │   │   ├── App.tsx                   # Component arrel i configuració del router
 │   │   └── main.tsx                  # Punt d'entrada de l'aplicació
-│   ├── e2e/                          # Tests end-to-end amb Playwright
+│   ├── integration_tests/                          # Tests amb Playwright
 │   ├── Dockerfile                    # Imatge del frontend per al desplegament
 │   ├── nginx.conf                    # Configuració de nginx per servir la SPA
-│   ├── playwright.config.ts          # Configuració dels tests E2E
+│   ├── playwright.config.ts          # Configuració dels tests Playwright
 │   └── vite.config.ts                # Configuració del bundler Vite
 ├── docs/                             # Documentació tècnica complementària del TFG
-├── features/                         # Especificacions BDD (Gherkin) de casos d'ús
-├── openspec/                         # Canvis OpenSpec proposats i aplicats
 └── .github/
     └── workflows/                    # Pipeline CI/CD (GitHub Actions)
 ```
@@ -123,8 +121,7 @@ DanielBarbancho_TFG/
 | `frontend/pages` | Login, registre de pacient, registre de fisioterapeuta, llistat de pacients, detall de pacient, registre i detall de sessions INDIBA, registre i detall de sessions d'entrenament, detall d'informe PNI, recuperació de contrasenya, auditoria, creació de plantilles d'exercicis |
 | `frontend/services` | Una capa de servei per domini: auth, patient, physiotherapist, indiba, pniReport, training, statistics, auditLog, exerciseTemplate |
 | `frontend/i18n` | Fitxers de traducció en anglès i espanyol per a la internacionalització de la interfície |
-| `frontend/e2e` | Tests end-to-end del frontend executats amb Playwright |
-| `features` | Escenaris BDD en sintaxi Gherkin que documenten els casos d'ús del sistema |
+| `frontend/integration_tests` | Tests del frontend executats amb Playwright |
 | `docs` | Documentació tècnica i diagrames complementaris del TFG |
 
 ## Prerequisites
@@ -238,11 +235,12 @@ npm run dev
 
 El frontend estarà disponible a `http://localhost:5173`.
 
-Per executar els tests end-to-end de Playwright:
+Per executar els tests de Playwright:
 
 ```bash
 cd frontend
-npm run test:e2e
+npm init playwright@latest
+npx playwright test
 ```
 
 ## Seed Data
