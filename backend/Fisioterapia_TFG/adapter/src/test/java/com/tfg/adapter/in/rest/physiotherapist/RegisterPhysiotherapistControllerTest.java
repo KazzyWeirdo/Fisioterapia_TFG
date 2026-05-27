@@ -30,7 +30,7 @@ public class RegisterPhysiotherapistControllerTest {
     }
 
     @Test
-    void createPhysiotherapist_ShouldReturnOk_WhenInputIsValid() {
+    void createPhysiotherapist_ShouldReturnCreated_WhenInputIsValid() {
         RegisterPhysiotherapistModel model = new RegisterPhysiotherapistModel(
                 "test@example.com",
                 "John",
@@ -45,7 +45,7 @@ public class RegisterPhysiotherapistControllerTest {
                 .when()
                 .post("/physiotherapist/register")
                 .then()
-                .status(HttpStatus.OK);
+                .status(HttpStatus.CREATED);
     }
 
     @Test

@@ -29,7 +29,7 @@ sequenceDiagram
         CreatePatientService->>PatientRepository: save(patient)
         PatientRepository-->>CreatePatientService: saved
         CreatePatientService-->>CreatePatientController: void
-        CreatePatientController-->>Client: 200 OK
+        CreatePatientController-->>Client: 201 Created
       end
     end
   end

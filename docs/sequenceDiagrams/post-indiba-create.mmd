@@ -29,7 +29,7 @@ sequenceDiagram
         CreateIndibaSessionService->>IndibaSessionRepository: save(indibaSession)
         IndibaSessionRepository-->>CreateIndibaSessionService: saved
         CreateIndibaSessionService-->>CreateIndibaSessionController: void
-        CreateIndibaSessionController-->>Client: 200 OK
+        CreateIndibaSessionController-->>Client: 201 Created
       end
     end
   end

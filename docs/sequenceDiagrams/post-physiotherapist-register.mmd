@@ -27,5 +27,5 @@ sequenceDiagram
     RequestPasswordResetService->>EmailSenderPort: sendResetEmail(email, token)
     EmailSenderPort-->>RequestPasswordResetService: sent
     RegisterPhysiotherapistService-->>RegisterController: void
-    RegisterController-->>Client: 200 OK
+    RegisterController-->>Client: 201 Created
   end

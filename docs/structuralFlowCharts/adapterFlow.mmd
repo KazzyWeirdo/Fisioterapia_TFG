@@ -1,0 +1,98 @@
+flowchart TB
+      ADAPTER["adapter module"]
+
+      subgraph SRC["src/main/java/com/tfg"]
+          direction LR
+          IN["adapter/in<br/>(Inbound Adapters)"]
+          OUT["adapter/out<br/>(Outbound Adapters)"]
+          CFG["configuration<br/>Spring Security"]
+          APPCFG["SpringAppConfig.java<br/>(Bean Wiring)"]
+      end
+
+      subgraph INBOUND["Inbound Adapters"]
+          direction LR
+          IN_REST["in/rest<br/>REST Controllers + WebModels"]
+          IN_ASPECT["in/auditaspect<br/>AuditAspect (AOP)"]
+          IN_SCHED["in/scheduler/polar<br/>PolarDailyScheduler"]
+      end
+
+      subgraph REST["REST Controllers — in/rest"]
+          direction LR
+          R_PAT["patient<br/>Create · Get · GetAll · Update<br/>UpdateFunctionalScore · Discharge<br/>Delete · ForExport
+   + WebModels"]
+          R_IND["indiba<br/>Create · Get · GetFromPatient<br/>GetAllForExport + WebModels"]
+          R_PNI["pni<br/>Get · GetFromPatient<br/>GetAllForExport + WebModels"]
+          R_TS["trainingsession<br/>Create · Get · GetByPatient<br/>GetAllForExport + WebModels"]
+          R_ET["exercisetemplate<br/>Create · GetAll · GetById + WebModels"]
+          R_PHYS["physiotherapist<br/>Log · Register · Get<br/>+ Auth/Register Models"]
+          R_PWR["passwordreset<br/>PasswordResetController<br/>Forgot/Reset Requests"]
+          R_POLAR["polar<br/>ManagePolarConnection<br/>SyncPolarData"]
+          R_STATS["statistics<br/>AverageRpe · IndibaStats<br/>PathologyRehab · TransitionRatio<br/>+ WebModels"]
+          R_AUD["auditlog<br/>GetAllAuditLogs + WebModel"]
+          R_COMMON["common<br/>GlobalExceptionHandler<br/>IdParsers (Patient/Indiba/Pni/TS)"]
+      end
+
+      subgraph OUTBOUND["Outbound Adapters"]
+          direction LR
+          O_PERS["out/persistence<br/>JPA + Mongo Adapters"]
+          O_POLAR["out/polar<br/>PolarRepositoryAdapter<br/>PolarTokenResponse"]
+          O_MAIL["out/mail<br/>SmtpEmailAdapter"]
+
+  O_SEC["out/springsecurity<br/>BCryptPasswordEncoderAdapter<br/>JwtTokenAdapter<br/>SpringSecurityCredentialsAdapter"]
+      end
+
+      subgraph PERS["Persistence Adapters — out/persistence"]
+          direction LR
+          P_PAT["patient<br/>PatientJpaEntity · Mapper<br/>JpaRepository · JpaDataRepository<br/>SummaryProjection"]
+          P_IND["indiba<br/>IndibaJpaEntity · Mapper<br/>JpaRepository · JpaDataRepository<br/>SummaryProjection"]
+          P_PNI["pni<br/>PniReportJpaEntity · Mapper<br/>JpaRepository · JpaDataRepository<br/>SummaryProjection"]
+          P_TS["trainingsession<br/>TrainingSessionJpaEntity · Mapper<br/>ExercisesJpaEntity ·
+  ExerciseSetEmbeddable<br/>JpaRepository · SummaryProjection"]
+          P_ET["exercisetemplate<br/>ExerciseTemplateJpaEntity<br/>Mapper · JpaRepository · DataRepository"]
+          P_PHYS["physiotherapist<br/>PhysiotherapistJpaEntity · Mapper<br/>JpaRepository ·
+  RoleJpaEntity<br/>RoleJpaDataRepository"]
+          P_AUD["auditlog (MongoDB)<br/>AuditLogMongoEntity · Mapper<br/>MongoRepository · DataRepository"]
+          P_PRT["passwordresettoken<br/>PasswordResetTokenEntity · Mapper<br/>JpaRepository · DataRepository"]
+          P_INIT["DataInitializer"]
+      end
+
+      CFG_PKG["configuration<br/>SecurityConfiguration<br/>SecurityConfigurationBeans<br/>PhysiotherapistDetails<br/>Phy
+  siotherapistDetailsService"]
+
+      ADAPTER --> IN
+      ADAPTER --> OUT
+      ADAPTER --> CFG
+      ADAPTER --> APPCFG
+
+      IN --> IN_REST
+      IN --> IN_ASPECT
+      IN --> IN_SCHED
+
+      IN_REST --> R_PAT
+      IN_REST --> R_IND
+      IN_REST --> R_PNI
+      IN_REST --> R_TS
+      IN_REST --> R_ET
+      IN_REST --> R_PHYS
+      IN_REST --> R_PWR
+      IN_REST --> R_POLAR
+      IN_REST --> R_STATS
+      IN_REST --> R_AUD
+      IN_REST --> R_COMMON
+
+      OUT --> O_PERS
+      OUT --> O_POLAR
+      OUT --> O_MAIL
+      OUT --> O_SEC
+
+      O_PERS --> P_PAT
+      O_PERS --> P_IND
+      O_PERS --> P_PNI
+      O_PERS --> P_TS
+      O_PERS --> P_ET
+      O_PERS --> P_PHYS
+      O_PERS --> P_AUD
+      O_PERS --> P_PRT
+      O_PERS --> P_INIT
+
+      CFG --> CFG_PKG

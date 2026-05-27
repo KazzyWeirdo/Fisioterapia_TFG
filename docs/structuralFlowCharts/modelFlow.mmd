@@ -1,0 +1,35 @@
+  flowchart TB
+      MODEL["model module"]
+
+      subgraph MAIN["src/main/java/com/tfg/model"]
+          direction LR
+          M_PAT["patient<br/>Patient · PatientId<br/>PatientDNI · PatientEmail<br/>PatientGender ·
+  PatientSex<br/>Pathology"]
+          M_IND["indiba<br/>IndibaSession · IndibaSessionId<br/>IndibaSessionModes"]
+          M_PNI["pni<br/>PniReport · PniReportId"]
+          M_TS["trainingsession<br/>TrainingSession · TrainingSessionId<br/>Exercise · ExerciseId<br/>ExerciseTemplate ·
+   ExerciseTemplateId<br/>ExerciseSet"]
+          M_PHYS["physiotherapist<br/>Physiotherapist · PhysiotherapistId<br/>PhysiotherapistEmail · ERole"]
+          M_AUD["auditlog<br/>AuditLog · AuditLogId"]
+          M_PRT["passwordresettoken<br/>PasswordResetToken"]
+          M_STATS["statistics<br/>AverageRpeProgression<br/>IndibaSessionStats<br/>PathologyRehabilitationStats<br/>Pati
+  entMonthTransitionRatio"]
+      end
+
+      subgraph TEST["src/test/java/com/tfg/model"]
+          direction LR
+          T_PAT["patient tests<br/>PatientTest · PatientIdTest<br/>PatientDNITest ·
+  PatientEmailTest<br/>PatientFactory"]
+          T_IND["indiba tests<br/>IndibaSessionTest · IndibaSessionIdTest<br/>IndibaSessionFactory"]
+          T_PNI["pni tests<br/>PniReportTest · PniReportIdTest<br/>PniReportFactory"]
+          T_TS["trainingsession tests<br/>TrainingSession/Exercise/ExerciseSet<br/>ExerciseTemplate Tests + Factories"]
+          T_PHYS["physiotherapist tests<br/>PhysiotherapistTest · PhysiotherapistIdTest<br/>PhysiotherapistEmailTest ·
+  Factory"]
+          T_AUD["auditlog tests<br/>AuditLogTest · AuditLogIdTest<br/>AuditLogFactory"]
+          T_PRT["passwordresettoken tests<br/>PasswordResetTokenTest"]
+          T_STATS["statistics tests<br/>AverageRpeProgressionTest<br/>IndibaSessionStatsTest<br/>PathologyRehabilitation
+  StatsTest<br/>PatientMonthTransitionRatioTest"]
+      end
+
+      MODEL --> MAIN
+      MODEL --> TEST

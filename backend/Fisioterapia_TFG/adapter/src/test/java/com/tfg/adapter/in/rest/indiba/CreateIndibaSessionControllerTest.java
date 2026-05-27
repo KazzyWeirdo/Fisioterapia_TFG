@@ -68,7 +68,7 @@ public class CreateIndibaSessionControllerTest {
                 .when()
                 .post("/indiba/create")
                 .then()
-                .statusCode(200);
+                .statusCode(201);
     }
 
     @Test
@@ -96,7 +96,7 @@ public class CreateIndibaSessionControllerTest {
                 .when()
                 .post("/indiba/create")
                 .then()
-                .statusCode(200);
+                .statusCode(201);
     }
 
     @Test

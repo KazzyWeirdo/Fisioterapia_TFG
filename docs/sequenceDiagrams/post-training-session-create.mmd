@@ -36,7 +36,7 @@ sequenceDiagram
           CreateTrainingSessionService->>TrainingSessionRepository: save(trainingSession)
           TrainingSessionRepository-->>CreateTrainingSessionService: saved
           CreateTrainingSessionService-->>CreateTrainingSessionController: void
-          CreateTrainingSessionController-->>Client: 200 OK
+          CreateTrainingSessionController-->>Client: 201 Created
         end
       end
     end

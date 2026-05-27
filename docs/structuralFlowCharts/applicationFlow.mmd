@@ -1,0 +1,63 @@
+flowchart TB
+      APP["application module"]
+
+      subgraph SRC["src/main/java/com/tfg/application"]
+          direction LR
+          PORTIN["port/in<br/>Use Case Interfaces"]
+          PORTOUT["port/out<br/>Outbound Ports"]
+          SERVICE["service<br/>Use Case Implementations"]
+          POJOS["pojos<br/>Query/Paged/Security DTOs"]
+          EXC["exceptions<br/>Domain Exceptions"]
+      end
+
+      subgraph PIN["Port In — Use Case Interfaces"]
+          direction LR
+          PIN_PAT["patient<br/>Create · Get · GetAll<br/>Update · UpdateFunctionalScore<br/>Discharge · Delete ·
+  ForExport"]
+
+  PIN_IND["indiba<br/>CreateIndibaSession<br/>GetIndibaSession<br/>GetIndibaSessionFromPatient<br/>GetAllForExport"]
+          PIN_PNI["pni<br/>CreatePniReport · GetPniReport<br/>GetPniReportsFromPatient<br/>GetAllForExport"]
+          PIN_TS["trainingsession<br/>CreateTrainingSession<br/>GetTrainingSession<br/>GetByPatient · GetAllForExport"]
+          PIN_ET["exercisetemplate<br/>Create · GetAll · GetById"]
+          PIN_PHYS["physiotherapist<br/>Log · Register · Get<br/>RequestPasswordReset<br/>ResetPassword"]
+          PIN_POLAR["polar<br/>ManagePolarConnection<br/>SyncPolarData<br/>SyncPolarDataForPatient"]
+          PIN_STATS["statistics<br/>GetAverageRpeProgression<br/>GetIndibaSessionStats<br/>GetPathologyRehabilitationSta
+  ts<br/>GetPatientTransitionRatio"]
+          PIN_AUD["auditlog<br/>GetAllAuditLogs"]
+      end
+
+      subgraph POUT["Port Out — Outbound Ports"]
+          direction LR
+          POUT_PERS["persistence<br/>PatientRepository · IndibaSessionRepository<br/>PniReportRepository ·
+  TrainingSessionRepository<br/>ExerciseTemplateRepository · PhysiotherapistRepository<br/>AuditLogRepository ·
+  PasswordResetTokenRepository"]
+          POUT_POLAR["polar<br/>PolarRepository"]
+          POUT_MAIL["mail<br/>EmailSenderPort"]
+          POUT_SEC["springsecurity<br/>CredentialsValidatorPort<br/>PasswordEncoderPort<br/>TokenGeneratorPort"]
+      end
+
+      SVC["service packages<br/>patient · indiba · pni · trainingsession<br/>exercisetemplate · physiotherapist ·
+  polar<br/>statistics · auditlog"]
+
+      APP --> PORTIN
+      APP --> PORTOUT
+      APP --> SERVICE
+      APP --> POJOS
+      APP --> EXC
+
+      PORTIN --> PIN_PAT
+      PORTIN --> PIN_IND
+      PORTIN --> PIN_PNI
+      PORTIN --> PIN_TS
+      PORTIN --> PIN_ET
+      PORTIN --> PIN_PHYS
+      PORTIN --> PIN_POLAR
+      PORTIN --> PIN_STATS
+      PORTIN --> PIN_AUD
+
+      PORTOUT --> POUT_PERS
+      PORTOUT --> POUT_POLAR
+      PORTOUT --> POUT_MAIL
+      PORTOUT --> POUT_SEC
+
+      SERVICE --> SVC

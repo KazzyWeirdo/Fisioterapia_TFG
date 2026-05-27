@@ -76,7 +76,7 @@ public class CreateTrainingSessionControllerTest {
                 .when()
                 .post("/training-session/create")
                 .then()
-                .statusCode(200);
+                .statusCode(201);
     }
 
     @Test
@@ -101,7 +101,7 @@ public class CreateTrainingSessionControllerTest {
                 .when()
                 .post("/training-session/create")
                 .then()
-                .statusCode(200);
+                .statusCode(201);
     }
 
     @Test

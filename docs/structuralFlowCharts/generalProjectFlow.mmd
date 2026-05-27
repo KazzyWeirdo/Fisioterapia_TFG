@@ -1,0 +1,18 @@
+  flowchart TB
+      PARENT["Fisioterapia_TFG<br/>(parent POM)"]
+      BOOTSTRAP["bootstrap<br/>(Main Application)"]
+      ADAPTER["adapter<br/>(REST & Persistence)"]
+      APPLICATION["application<br/>(Use Cases & Ports)"]
+      MODEL["model<br/>(Domain Entities)"]
+
+      PARENT --> BOOTSTRAP
+      PARENT --> ADAPTER
+      PARENT --> APPLICATION
+      PARENT --> MODEL
+
+      BOOTSTRAP -.->|depends on| ADAPTER
+      BOOTSTRAP -.->|depends on| APPLICATION
+      BOOTSTRAP -.->|depends on| MODEL
+      ADAPTER -.->|depends on| APPLICATION
+      ADAPTER -.->|depends on| MODEL
+      APPLICATION -.->|depends on| MODEL

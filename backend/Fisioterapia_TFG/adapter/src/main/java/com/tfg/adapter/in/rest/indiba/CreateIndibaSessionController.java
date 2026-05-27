@@ -6,6 +6,7 @@ import com.tfg.application.port.out.persistence.PhysiotherapistRepository;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,11 +29,11 @@ public class CreateIndibaSessionController {
 
     @PostMapping("/create")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Indiba session created successfully"),
+            @ApiResponse(responseCode = "201", description = "Indiba session created successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid input data")
     })
     public ResponseEntity<Void> createIndibaSession(@RequestBody @Valid IndibaCreationModel indibaCreationModel) {
         indibaSessionUseCase.createIndibaSession(indibaCreationModel.toDomainModel(patientRepository, physiotherapistRepository));
-        return ResponseEntity.ok().build();
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

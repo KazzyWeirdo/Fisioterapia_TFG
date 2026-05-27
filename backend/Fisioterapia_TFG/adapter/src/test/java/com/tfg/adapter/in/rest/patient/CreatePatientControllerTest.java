@@ -29,7 +29,7 @@ public class CreatePatientControllerTest {
     }
 
     @Test
-    void createPatient_ShouldReturnOk_WhenInputIsValid() throws Exception {
+    void createPatient_ShouldReturnCreated_WhenInputIsValid() throws Exception {
         PatientCreationModel patientCreationModel = new PatientCreationModel(
                 "updated@example.com",
                 "12345678A",
@@ -52,7 +52,7 @@ public class CreatePatientControllerTest {
                 .when()
                 .post("/patients/create")
                 .then()
-                .status(HttpStatus.OK);
+                .status(HttpStatus.CREATED);
     }
 
     @Test

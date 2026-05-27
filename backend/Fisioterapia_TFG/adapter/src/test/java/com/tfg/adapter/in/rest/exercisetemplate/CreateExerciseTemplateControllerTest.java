@@ -41,7 +41,7 @@ public class CreateExerciseTemplateControllerTest {
                 .when()
                 .post("/exercise-template")
                 .then()
-                .statusCode(200);
+                .statusCode(201);
     }
 
     @Test

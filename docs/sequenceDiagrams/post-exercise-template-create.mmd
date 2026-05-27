@@ -15,5 +15,5 @@ sequenceDiagram
     CreateExerciseTemplateService->>ExerciseTemplateRepository: save(exerciseTemplate)
     ExerciseTemplateRepository-->>CreateExerciseTemplateService: saved
     CreateExerciseTemplateService-->>CreateExerciseTemplateController: void
-    CreateExerciseTemplateController-->>Client: 200 OK
+    CreateExerciseTemplateController-->>Client: 201 Created
   end

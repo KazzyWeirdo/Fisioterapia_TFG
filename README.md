@@ -276,24 +276,36 @@ El fitxer `backend/Fisioterapia_TFG/bootstrap/src/main/resources/data.sql` s'exe
 
 ### Informes PNI (`pni_reports`)
 
-| ID | Pacient | Data | Hores de son | HRV | Càrrega ANS | Puntuació son |
-|----|---------|------|-------------|-----|------------|---------------|
-| 1 | Ana García | 2026-01-09 | 7.5 | 58.0 | 72 | 80 |
-| 2 | Ana García | 2026-01-16 | 8.0 | 62.0 | 65 | 85 |
-| 3 | Miquel Puig | 2026-01-11 | 6.0 | 45.0 | 80 | 65 |
-| 4 | Alex Fernández | 2026-02-04 | 7.0 | 55.0 | 70 | 75 |
-| 5 | Sara Gómez | 2026-02-17 | 5.5 | 40.0 | 85 | 60 |
-| 6 | David Navarro | 2026-03-01 | 8.5 | 70.0 | 55 | 90 |
-| 7 | David Navarro | 2026-03-08 | 8.0 | 68.0 | 58 | 88 |
+| ID | Pacient | Data | Hores de son | HR mig | HR mínim | Son profund (min) | Continuïtat |
+|----|---------|------|--------------|--------|----------|-------------------|-------------|
+| 1 | Ana García | 2026-01-09 | 7.5 | 58.0 | 48 | 85 | 3.8 |
+| 2 | Ana García | 2026-01-16 | 8.0 | 55.0 | 45 | 100 | 4.5 |
+| 3 | Miquel Puig | 2026-01-11 | 6.0 | 65.0 | 55 | 60 | 2.7 |
+| 4 | Alex Fernández | 2026-02-04 | 7.0 | 60.0 | 50 | 75 | 3.5 |
+| 5 | Sara Gómez | 2026-02-17 | 5.5 | 70.0 | 62 | 40 | 2.2 |
+| 6 | David Navarro | 2026-03-01 | 8.5 | 52.0 | 42 | 110 | 4.8 |
+| 7 | David Navarro | 2026-03-08 | 8.0 | 54.0 | 44 | 105 | 4.6 |
 
 ### Sessions d'entrenament (`training_sessions`) i exercicis
 
-| Sessió ID | Pacient | Data | Exercicis |
-|-----------|---------|------|-----------|
-| 1 | Miquel Puig | 2026-01-14 | Sentadilla (3 sèries), Press banca (2 sèries) |
-| 2 | Miquel Puig | 2026-01-21 | Peso muerto (2 sèries) |
-| 3 | David Navarro | 2026-03-03 | Remo amb barra (2 sèries) |
-| 4 | David Navarro | 2026-03-10 | Extensió de quàdriceps (2 sèries) |
+Cada sessió d'entrenament està associada a una plantilla d'exercicis (`exercise_templates`) que conté els exercicis i les sèries realitzades.
+
+| Sessió ID | Pacient | Data | Plantilla | Exercicis (sèries) |
+|-----------|---------|------|-----------|--------------------|
+| 1 | Miquel Puig | 2026-01-14 | Entrenament Cames | Sentadilla (3), Press banca (2) |
+| 2 | Miquel Puig | 2026-01-21 | Entrenament Pit | Peso muerto (2) |
+| 3 | David Navarro | 2026-03-03 | Entrenament Esquena | Remo con barra (2) |
+| 4 | David Navarro | 2026-03-10 | Recuperació | Extensió de quàdriceps (2) |
+
+### Plantilles d'exercicis independents (`exercise_templates`)
+
+Plantilles reutilitzables no vinculades a cap sessió, disponibles per a futurs entrenaments:
+
+| ID | Nom | Exercicis |
+|----|-----|-----------|
+| 10 | Protocol de Genoll | Extensió de genoll, Flexió de genoll, Premsa de cames |
+| 11 | Protocol Lumbar | Pont gluti, Bird-dog, Planxa abdominal |
+| 12 | Protocol d'Espatlla | Elevació lateral, Press militar, Rotació externa |
 
 ## API Keys Configuration
 
@@ -416,31 +428,43 @@ Els endpoints estan protegits amb JWT excepte els marcats com a públics. La cap
 
 El projecte implementa una **arquitectura hexagonal (ports i adaptadors)** combinada amb **DDD**, estructurada en quatre mòduls Maven independents. La lògica de negoci (`model` i `application`) no conté cap dependència d'infraestructura: és el mòdul `adapter` qui connecta el món exterior (HTTP, bases de dades, APIs externes) amb el domini a través dels ports definits a `application`.
 
-```
-  Frontend (React)
-       │ HTTP / REST
-       ▼
-┌─────────────────────────────────────────────────────┐
-│  adapter                                            │
-│  ┌──────────────────┐   ┌──────────────────────┐    │
-│  │  REST Controllers│   │  Scheduler (Polar)   │    │
-│  │  (entrada)       │   │  AOP Audit Aspect    │    │
-│  └────────┬─────────┘   └──────────┬───────────┘    │
-│           │ port.in                │                │
-│  ┌────────▼────────────────────────▼───────────┐    │
-│  │  application — Serveis i casos d'ús         │    │
-│  │  (sense dependències d'infraestructura)     │    │
-│  │  ┌──────────────────────────────────────┐   │    │
-│  │  │  model — Entitats de domini pures    │   │    │
-│  │  └──────────────────────────────────────┘   │    │
-│  └────────────────────┬────────────────────────┘    │
-│           port.out    │                             │
-│  ┌────────────────────▼────────────────────────┐    │
-│  │  Repositoris JPA · MongoDB · Mail · Polar   │    │
-│  └─────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────┘
-       │                    │               │
-  PostgreSQL             MongoDB         Polar API
+```mermaid
+flowchart TB
+      FE["Frontend (React)"]
+
+      subgraph ADAPTER["adapter"]
+          direction TB
+          IN["REST Controllers<br/>(entrada)"]
+          CROSS["Scheduler (Polar)<br/>AOP Audit Aspect"]
+
+          subgraph APP["application"]
+              MODEL["model — Entitats de domini pures"]
+          end
+
+          OUT["Repositoris JPA · MongoDB · Mail · Polar"]
+      end
+
+      PG[("PostgreSQL")]
+      MG[("MongoDB")]
+      POLAR(["Polar API"])
+
+      FE -->|HTTP / REST| IN
+      IN -->|port.in| APP
+      CROSS -.->|port.in| APP
+      APP -->|port.out| OUT
+      OUT --> PG
+      OUT --> MG
+      OUT --> POLAR
+
+      classDef adapterStyle fill:#fef3c7,stroke:#d97706,stroke-width:2px
+      classDef appStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+      classDef modelStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+      classDef extStyle fill:#f3f4f6,stroke:#6b7280,stroke-width:1px
+
+      class IN,CROSS,OUT adapterStyle
+      class APP appStyle
+      class MODEL modelStyle
+      class FE,PG,MG,POLAR extStyle
 ```
 
 La seguretat es gestiona amb **JWT**: Spring Security intercepta totes les peticions (excepte les d'autenticació) i valida el token abans d'arribar als controladors. El pipeline **CI/CD** de GitHub Actions executa els tests, genera el badge de cobertura JaCoCo i publica les imatges Docker (backend i frontend) al GitHub Container Registry (GHCR).
@@ -465,7 +489,7 @@ Professional que atorga i registra els tractaments. Té rol `USER` o `ADMIN`. Le
 Tractament de radiofreqüència aplicat a un pacient. Registra la data, l'àrea corporal tractada, el mode (CAPACITIVE, RESISTIVE, DUAL) i la intensitat. Es pot crear manualment o importar des de l'API Polar.
 
 ### Informe PNI (`PniReport`)
-Informe de psiconeuroimmunologia vinculat a un pacient. Recull indicadors de recuperació: hores de son, HRV (variabilitat de la freqüència cardíaca), càrrega del sistema nerviós autònom (ANS) i puntuació de son. Les dades provenen del dispositiu Polar o s'introdueixen manualment.
+Informe de psiconeuroimmunologia vinculat a un pacient. Recull indicadors de recuperació basats en el son i la freqüència cardíaca: hores de son, freqüència cardíaca mitjana (avg HR), freqüència cardíaca mínima (min HR), minuts de son profund i puntuació de continuïtat del son (escala 1–5). Les dades provenen del dispositiu Polar o s'introdueixen manualment.
 
 ### Sessió d'entrenament (`TrainingSession`)
 Sessió de rehabilitació esportiva amb un conjunt d'exercicis. Cada exercici té nom, sèries, repeticions i càrrega. Es registra manualment pel fisioterapeuta.
