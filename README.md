@@ -15,19 +15,21 @@
 
 ## Context
 
-Aquest Treball de Fi de Grau (TFG) tracta sobre el disseny i la creació d’un sistema per a professionals de la fisioteràpia que permet registrar de manera digital i centralitzada els tractaments de rehabilitació a llarg termini, usant la tendinopatia crònica com a exemple.
+Aquest Treball de Fi de Grau (TFG) tracta sobre el disseny i la creació d’un sistema per a professionals de la fisioteràpia que permet registrar de manera digital i centralitzada els tractaments de rehabilitació a llarg termini d’una patologia musculoesquelètica, com per exemple la tendinopàtia crònica.
 
-El sistema combina dades de tres tipus de tractament: sessions de radiofreqüència amb la màquina INDIBA, indicadors de recuperació basats en la psiconeuroimmunologia (PNI) obtinguts amb dispositius Polar, i sessions d’entrenament de rehabilitació esportiva que els fisioterapeutes introdueixen manualment.
+El sistema combina dades de tres tipus de tractament: sessions de radiofreqüència amb la màquina INDIBA, indicadors PNI obtinguts amb dispositius Polar, i sessions d’entrenament de rehabilitació esportiva que els fisioterapeutes introdueixen manualment.
 
-L’objectiu principal d’aquesta elecció és no només facilitar el seguiment clínic de cada pacient, sinó també crear un conjunt de dades que es recull al llarg del temps, que sigui organitzat, fiable i fàcil de repetir, per permetre l’anàlisi i la creació d’estudis científics de qualitat sobre l’eficàcia de protocols de rehabilitació complexos. Quan es registren prou casos amb la mateixa estructura, el sistema passa de ser una eina de gestió a una font d’evidència clínica.
+L'objectiu principal d'aquesta elecció és no només facilitar el seguiment clínic de cada pacient, sinó també crear un conjunt de dades que es recull al llarg del temps, que sigui organitzat, fiable i fàcil de repetir, per permetre l'anàlisi i la creació d'estudis científics de qualitat sobre l'eficàcia de protocols de rehabilitació complexos. Quan es registren prou casos amb la mateixa estructura, el sistema passa de ser una eina de gestió a una font potencial de dades estructurades per a futures anàlisis clíniques, pendent de validació en un entorn real.
 
-A més de la funcionalitat en salut, aquest TFG es basa en l'ús d'un conjunt d'arquitectures i bones pràctiques de desenvolupament:
+A més, l'aplicació permet veure l'historial complet de cada pacient i totes les seves sessions, cosa que dóna suport exploratori a la presa de decisions clíniques, sempre dins d'un entorn validat, i ofereix als investigadors una visió general del progrés en grups de pacients.
 
+A més de la funcionalitat en salut, aquest TFG es basa en l’ús d’un conjunt d’arquitectures i bones pràctiques de desenvolupament:
 - Arquitectura Hexagonal: Per aïllar la lògica de negoci dels detalls externs, assegurant millor escalabilitat i fàcil manteniment.
-- DDD (Domain-Driven Design): Juntament amb l'anterior, per modelar l'aplicació al voltant del domini real de la fisioteràpia.
+- DDD (Domain-Driven Design): Juntament amb l'anterior, per modelar l’aplicació al voltant del domini real de la fisioteràpia.
 - TDD (Test-Driven Development): Per guiar el desenvolupament a través de proves abans de fer el codi, garantint la robustesa.
 - Principis SOLID: Per garantir un disseny de codi net i flexible.
 - CI/CD: Per establir un flux de treball automatitzat d'integració i desplegament.
+
 
 ## Project Structure
 
