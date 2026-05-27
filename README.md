@@ -247,7 +247,7 @@ npx playwright test
 
 El fitxer `backend/Fisioterapia_TFG/bootstrap/src/main/resources/data.sql` s'executa automàticament en arrencar l'aplicació amb el perfil `dev`. Insereix les següents entitats de prova:
 
-### Fisioterapeutes (`psychiatrists`)
+### Fisioterapeutes (`physiotherapists`)
 
 | ID | Nom | Cognoms | Email | Rols | Contrasenya |
 |----|-----|---------|-------|------|-------------|
