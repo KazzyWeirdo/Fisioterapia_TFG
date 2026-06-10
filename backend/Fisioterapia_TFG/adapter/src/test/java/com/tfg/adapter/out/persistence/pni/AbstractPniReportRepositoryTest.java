@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import com.tfg.adapter.out.persistence.BaseRepositoryIT;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +42,8 @@ public abstract class AbstractPniReportRepositoryTest extends BaseRepositoryIT {
 
         testPniReport1 = PniReportFactory.createTestPniReport(testPatient, 3);
         testPniReport2 = PniReportFactory.createTestPniReport(testPatient, 3);
+        testPniReport1.setReportDate(LocalDate.now());
+        testPniReport2.setReportDate(LocalDate.now().minusDays(1));
     }
 
     @AfterEach

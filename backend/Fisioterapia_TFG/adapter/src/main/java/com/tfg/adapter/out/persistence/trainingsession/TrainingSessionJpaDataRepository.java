@@ -22,7 +22,7 @@ public interface TrainingSessionJpaDataRepository extends JpaRepository<Training
         LEFT JOIN s.exerciseTemplates et
         WHERE s.patient.id = :patientId
         GROUP BY s.id, s.startDateTime, s.endDateTime, s.physiotherapist.name, s.physiotherapist.surname
-        ORDER BY s.startDateTime ASC, s.id ASC
+        ORDER BY s.startDateTime DESC, s.id DESC
     """)
     Page<TrainingSessionSummaryJpaProjection> findAllByPatientId(
             @Param("patientId") int patientId,

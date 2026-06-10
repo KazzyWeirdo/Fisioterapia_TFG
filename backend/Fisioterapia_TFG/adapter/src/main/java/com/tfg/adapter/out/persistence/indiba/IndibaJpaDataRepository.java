@@ -19,6 +19,7 @@ public interface IndibaJpaDataRepository extends JpaRepository<IndibaJpaEntity, 
         )
         FROM IndibaJpaEntity s
         WHERE s.patient.id = :patientId
+        ORDER BY s.beginSession DESC
     """)
     Page<IndibaSummaryJpaProjection> findAllByPatientId(
             @Param("patientId") int patientId,

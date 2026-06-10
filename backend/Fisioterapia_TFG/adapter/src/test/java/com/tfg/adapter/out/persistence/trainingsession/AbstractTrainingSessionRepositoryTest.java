@@ -93,12 +93,12 @@ public abstract class AbstractTrainingSessionRepositoryTest extends BaseReposito
         assertThat(response.isLast()).isTrue();
 
         assertThat(trainingSessions).hasSize(2);
-        assertThat(trainingSessions.get(0).id()).isEqualTo(testTrainingSession1.getId().value());
-        assertThat(trainingSessions.get(0).startDateTime()).isEqualTo(testTrainingSession1.getStartDateTime());
-        assertThat(trainingSessions.get(0).endDateTime()).isEqualTo(testTrainingSession1.getEndDateTime());
-        assertThat(trainingSessions.get(1).id()).isEqualTo(testTrainingSession2.getId().value());
-        assertThat(trainingSessions.get(1).startDateTime()).isEqualTo(testTrainingSession2.getStartDateTime());
-        assertThat(trainingSessions.get(1).endDateTime()).isEqualTo(testTrainingSession2.getEndDateTime());
+        assertThat(trainingSessions.get(0).id()).isEqualTo(testTrainingSession2.getId().value());
+        assertThat(trainingSessions.get(0).startDateTime()).isEqualTo(testTrainingSession2.getStartDateTime());
+        assertThat(trainingSessions.get(0).endDateTime()).isEqualTo(testTrainingSession2.getEndDateTime());
+        assertThat(trainingSessions.get(1).id()).isEqualTo(testTrainingSession1.getId().value());
+        assertThat(trainingSessions.get(1).startDateTime()).isEqualTo(testTrainingSession1.getStartDateTime());
+        assertThat(trainingSessions.get(1).endDateTime()).isEqualTo(testTrainingSession1.getEndDateTime());
     }
 
     @Test

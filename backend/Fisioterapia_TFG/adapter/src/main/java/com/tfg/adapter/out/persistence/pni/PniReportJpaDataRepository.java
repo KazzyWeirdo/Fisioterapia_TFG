@@ -18,6 +18,7 @@ public interface PniReportJpaDataRepository extends JpaRepository <PniReportJpaE
         )
         FROM PniReportJpaEntity s
         WHERE s.patient.id = :patientId
+        ORDER BY s.reportDate DESC, s.id DESC
     """)
     Page<PniReportSummaryJpaProjection> findAllByPatientId(
             @Param("patientId") int patientId,
